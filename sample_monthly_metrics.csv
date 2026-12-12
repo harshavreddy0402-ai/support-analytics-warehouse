@@ -1,0 +1,3 @@
+year,month,team_name,opened_tickets,resolved_tickets,open_tickets,avg_resolution_hours,resolved_sla_breaches,resolved_sla_met_pct
+2026,12,Client Services,4,3,1,21.0,1,66.67
+2026,12,Platform Support,4,3,1,8.0,1,66.67

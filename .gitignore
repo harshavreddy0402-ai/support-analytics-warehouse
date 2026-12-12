@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+monthly_team_metrics.csv
+.venv/
