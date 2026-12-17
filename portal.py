@@ -144,6 +144,30 @@ def inspect_keys(rows, keys):
     return issues
 
 
+
+def decision_rows(rows):
+    for r in rows:
+        n, misses = int(r["resolved_tickets"]), int(r["resolved_sla_breaches"])
+        if not 0 <= misses <= n:
+            raise ValueError("Breaches must be between zero and resolved volume")
+        # misses / (n + additional) <= 1/20. Avoid rounding a percentage near the cutoff.
+        needed = max(0, 20 * misses - n) if n else 1
+        yield dict(team_name=r["team_name"], year=r["year"], month=r["month"],
+                   resolved=n, breaches=misses, current_sla=pct(n-misses, n),
+                   needed_on_time=needed, available_open=int(r["open_tickets"]))
+
+
+def add_analysis(app):
+    pages = app["pages"]
+    decisions = list(decision_rows(pages["records"]["rows"]))
+    pages["analysis"] = page("SLA recovery",
+        "Additional consecutive on-time resolutions needed to reach a hypothetical 95% target with no new breaches.", rows=decisions, filters=["team_name"],
+        charts=[chart("needed on time by team name (up to 15 groups)",
+                      agg(decisions, "team_name", "needed_on_time"), "number")])
+
+    return app
+
+
 def add_audit(app, source, keys):
     pages = app["pages"]
     dataset = pages[source]
@@ -172,7 +196,7 @@ def add_audit(app, source, keys):
 def main():
     ap=argparse.ArgumentParser(description=__doc__);ap.add_argument("--port",type=int,default=PORT)
     if "configure_args" in globals():configure_args(ap)
-    args=ap.parse_args();app=add_audit(load_project(args), "records", ["year","month","team_name"])
+    args=ap.parse_args();app=add_audit(add_analysis(load_project(args)), "records", ["year","month","team_name"])
     server=ThreadingHTTPServer(("127.0.0.1",args.port),handler(app))
     print(f'{app["name"]}: http://127.0.0.1:{args.port}',flush=True)
     try:server.serve_forever()

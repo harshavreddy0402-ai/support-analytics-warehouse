@@ -1,5 +1,11 @@
 # Support Analytics Data Warehouse
- 
+
+## SLA recovery
+
+Open [SLA recovery](http://127.0.0.1:8773/?page=analysis) after starting the portal below.
+Additional consecutive on-time resolutions needed to reach a hypothetical 95% target with no new breaches. The chart summarizes the snapshot; filters narrow the table and CSV export.
+Run `python3 -m unittest test_decisions test_key_audit` for regression checks.
+
 ## Investigate record quality
 
 Run `python3 portal.py` and open [Key audit](http://127.0.0.1:8773/?page=audit).
