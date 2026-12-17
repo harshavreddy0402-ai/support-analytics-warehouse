@@ -1,4 +1,21 @@
 # Support Analytics Data Warehouse
+ 
+## Investigate record quality
+
+Run `python3 portal.py` and open [Key audit](http://127.0.0.1:8773/?page=audit).
+The portal uses the generated report if present, otherwise the checked-in sample. The source filename appears in the header. The audit checks **year + month + team_name** in the records snapshot, not the entire upstream history.
+Open **Replay lab** to compare a retry, a conflicting update and an incomplete key without changing source data.
+Run `python3 -m unittest test_key_audit` to verify the rules.
+
+```mermaid
+flowchart LR
+    A[records snapshot] --> B{Complete key?}
+    B -->|No| C[Missing key]
+    B -->|Yes| D{Seen before?}
+    D -->|No| E[Keep reference]
+    D -->|Yes| F[Compare fields]
+    F --> G[Replay or conflict]
+```
 
 A standalone, AI-assisted portfolio project demonstrating SQL dimensional modeling and KPI reporting for a fictional customer support operation. All customers, teams, tickets and results are synthetic.
 
